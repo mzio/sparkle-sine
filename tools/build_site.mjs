@@ -89,10 +89,10 @@ f.addEventListener('submit', async e => {
     const blobs = {}, urls = {};
     await Promise.all(page.assets.map(async ([ref, name, type]) => {
       const buf = await open(key, await bytes(name));
-      if (type.startsWith('audio')) window.__song = buf; else blobs[ref] = new Blob([buf], { type });
+      if (type.startsWith('audio')) window.__songUrl = URL.createObjectURL(new Blob([buf], { type })); else blobs[ref] = new Blob([buf], { type });
       msg.textContent = 'Opening… ' + Math.round(100 * ++done / page.assets.length) + '%';
     }));
-    // the page asks for its pictures through this, and decodes the song from the bytes directly
+    // the page asks for its pictures through this, and plays the song from window.__songUrl
     window.__url = ref => blobs[ref] ? (urls[ref] || (urls[ref] = URL.createObjectURL(blobs[ref]))) : ref;
     document.open(); document.write(page.html); document.close();
   } catch (err) { console.warn(err); msg.textContent = 'Could not load the page. Check the connection and try again.'; go.disabled = false; }
