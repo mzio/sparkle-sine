@@ -23,7 +23,7 @@
   <p id="msg" role="status"></p>
 </form>
 <script>
-const SALT = 'h8MY0Mt9cVGK/wj/vhwgiA==', ITER = 2000000;
+const SALT = 'fX8gd9UKK16rOc6j0rv7lw==', ITER = 2000000;
 const f = document.getElementById('f'), pw = document.getElementById('pw'), go = document.getElementById('go'), msg = document.getElementById('msg');
 const bytes = async u => { const r = await fetch(u); if (!r.ok) throw new Error('fetch ' + u); return new Uint8Array(await r.arrayBuffer()); };
 const open = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));

@@ -8,7 +8,7 @@
 // derived from the password (PBKDF2-SHA256); docs/ holds only the unlock page and the encrypted files. The browser
 // derives the same key from what the visitor types and decrypts in memory. Nothing readable is published.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
-import { pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto';
+import { pbkdf2Sync, randomBytes, createCipheriv, createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,7 +21,12 @@ const pwFile = join(ROOT, '.site-password');
 const password = (process.env.SITE_PASSWORD || (existsSync(pwFile) ? readFileSync(pwFile, 'utf8') : '')).trim();
 if (password.length < 12) { console.error('Set a password of at least 12 characters in SITE_PASSWORD or .site-password'); process.exit(1); }
 
-const salt = randomBytes(16);
+// The salt is kept between builds while the password stays the same, so the key does not change: a browser holding a
+// cached copy of the unlock page can still open freshly deployed files (and the other way round) during a redeploy.
+const saltFile = join(ROOT, '.site-salt'), mark = s => createHash('sha256').update(s + password).digest('hex').slice(0, 16);
+let salt = randomBytes(16);
+if (existsSync(saltFile)) { const [s0, m0] = readFileSync(saltFile, 'utf8').trim().split(':'); if (m0 === mark(s0)) salt = Buffer.from(s0, 'base64'); }
+writeFileSync(saltFile, `${salt.toString('base64')}:${mark(salt.toString('base64'))}\n`);
 const key = pbkdf2Sync(password.normalize('NFKC'), salt, ITER, 32, 'sha256');
 const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCrypto expects after the iv
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);

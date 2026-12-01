@@ -227,3 +227,4 @@ __marimo__/
 web/
 analysis/
 *.m4a
+.site-salt
