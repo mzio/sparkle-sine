@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = resolve(ROOT, process.argv[2] || 'web/story-v2.html');
-const web = dirname(page), out = join(ROOT, 'docs');
-const ITER = 600000;
+const web = dirname(page), out = process.env.SITE_OUT ? resolve(process.env.SITE_OUT) : join(ROOT, 'docs');   // SITE_OUT: build somewhere else (for a local test)
+const ITER = 2000000;
 
 const pwFile = join(ROOT, '.site-password');
 const password = (process.env.SITE_PASSWORD || (existsSync(pwFile) ? readFileSync(pwFile, 'utf8') : '')).trim();
@@ -86,14 +86,15 @@ f.addEventListener('submit', async e => {
     try { page = JSON.parse(new TextDecoder().decode(await open(key, await bytes('d/page.bin')))); }
     catch (err) { if (err.message && err.message.startsWith('fetch')) throw err; msg.textContent = 'That password did not work.'; go.disabled = false; pw.select(); return; }
     let done = 0; msg.textContent = 'Opening… 0%';
-    const urls = await Promise.all(page.assets.map(async ([ref, name, type]) => {
-      const u = URL.createObjectURL(new Blob([await open(key, await bytes(name))], { type }));
+    const blobs = {}, urls = {};
+    await Promise.all(page.assets.map(async ([ref, name, type]) => {
+      const buf = await open(key, await bytes(name));
+      if (type.startsWith('audio')) window.__song = buf; else blobs[ref] = new Blob([buf], { type });
       msg.textContent = 'Opening… ' + Math.round(100 * ++done / page.assets.length) + '%';
-      return [ref, u];
     }));
-    let html = page.html;
-    for (const [ref, u] of urls) html = html.split(ref).join(u);
-    document.open(); document.write(html); document.close();
+    // the page asks for its pictures through this, and decodes the song from the bytes directly
+    window.__url = ref => blobs[ref] ? (urls[ref] || (urls[ref] = URL.createObjectURL(blobs[ref]))) : ref;
+    document.open(); document.write(page.html); document.close();
   } catch (err) { console.warn(err); msg.textContent = 'Could not load the page. Check the connection and try again.'; go.disabled = false; }
 });
 </script>
