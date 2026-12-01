@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# site: only the encrypted build in docs/ is published
+.site-password
+web/
+analysis/
+*.m4a

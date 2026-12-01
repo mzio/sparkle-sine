@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sparkle Sines</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #1a1b1f; color: #eef1f8; font: 16px/1.5 ui-serif, "Iowan Old Style", Palatino, Georgia, serif; }
+  form { width: min(86vw, 340px); display: grid; gap: 14px; text-align: center; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 6px; letter-spacing: .01em; }
+  input, button { font: inherit; border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(238,241,248,.22); background: rgba(20,21,26,.7); color: inherit; }
+  input { text-align: center; }
+  input:focus-visible, button:focus-visible { outline: 2px solid #6f8cff; outline-offset: 2px; }
+  button { background: #eef1f8; color: #1a1b1f; border-color: transparent; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  p { margin: 0; min-height: 1.5em; font-size: 14px; color: #9aa2b8; }
+</style>
+<form id="f">
+  <h1>Sparkle Sines</h1>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" autofocus required>
+  <button id="go">Open</button>
+  <p id="msg" role="status"></p>
+</form>
+<script>
+const SALT = 'AJtt3hImrEwBKLPi55sKdg==', ITER = 600000;
+const f = document.getElementById('f'), pw = document.getElementById('pw'), go = document.getElementById('go'), msg = document.getElementById('msg');
+const bytes = async u => { const r = await fetch(u); if (!r.ok) throw new Error('fetch ' + u); return new Uint8Array(await r.arrayBuffer()); };
+const open = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!crypto.subtle) { msg.textContent = 'This page needs a secure (https) connection.'; return; }
+  go.disabled = true; msg.textContent = 'Checking…';
+  try {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value.trim().normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(SALT), c => c.charCodeAt(0)), iterations: ITER }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    let page;
+    try { page = JSON.parse(new TextDecoder().decode(await open(key, await bytes('d/page.bin')))); }
+    catch (err) { if (err.message && err.message.startsWith('fetch')) throw err; msg.textContent = 'That password did not work.'; go.disabled = false; pw.select(); return; }
+    let done = 0; msg.textContent = 'Opening… 0%';
+    const urls = await Promise.all(page.assets.map(async ([ref, name, type]) => {
+      const u = URL.createObjectURL(new Blob([await open(key, await bytes(name))], { type }));
+      msg.textContent = 'Opening… ' + Math.round(100 * ++done / page.assets.length) + '%';
+      return [ref, u];
+    }));
+    let html = page.html;
+    for (const [ref, u] of urls) html = html.split(ref).join(u);
+    document.open(); document.write(html); document.close();
+  } catch (err) { console.warn(err); msg.textContent = 'Could not load the page. Check the connection and try again.'; go.disabled = false; }
+});
+</script>
