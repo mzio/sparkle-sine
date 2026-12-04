@@ -46,7 +46,7 @@ const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCry
 let html = readFileSync(page, 'utf8');
 // what the unlock page says: no name, just what this is and the spirit it is shared in
 const title = 'Sparkling Sines';
-const NOTE = 'A visual memento. All narratives reflect prior point-in-time sentiments.';
+const NOTE = 'A visual memento. All narratives reflect point-in-time sentiments.';
 const noBreak = x => x.replace(/(\w)-(?=\w)/g, '$1\u2011');   // hyphenated words stay on one line
 const note = `<div class="note"><h1>${title}</h1><p>${noBreak(NOTE)}</p></div>`;
 // the files the page refers to: the song and its pictures
