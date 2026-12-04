@@ -27,7 +27,7 @@
 <main>
   <h1>Sparkle Sines</h1>
   <svg id="pad" viewBox="0 0 300 300" tabindex="0" role="application" aria-label="Pattern lock. Draw a line through the dots, or type their numbers (1 to 9, left to right, top to bottom) and press Enter."></svg>
-  <p id="msg" role="status">Draw the pattern</p>
+  <p id="msg" role="status"></p>
 </main>
 <script>
 const SALT = 'CHD/L/fzEDe/9iAfzy1N3A==', ITER = 2000000;
@@ -92,7 +92,7 @@ async function submit() {
   busy = false; pad.classList.remove('busy');
 }
 // lifting the finger and carrying on within a moment continues the same pattern; otherwise it is checked
-pad.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault(); if (goT) { clearTimeout(goT); goT = 0; } else reset(); drawing = true; try { pad.setPointerCapture(e.pointerId); } catch (err) {} msg.textContent = 'Draw the pattern'; touch(e); });
+pad.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault(); if (goT) { clearTimeout(goT); goT = 0; } else reset(); drawing = true; try { pad.setPointerCapture(e.pointerId); } catch (err) {} msg.textContent = ''; touch(e); });
 pad.addEventListener('pointermove', e => { if (drawing) touch(e); });
 const up = () => { if (!drawing) return; drawing = false; tip = null; draw(); goT = setTimeout(() => { goT = 0; submit(); }, 900); };
 pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
