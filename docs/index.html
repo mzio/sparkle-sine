@@ -32,7 +32,7 @@
   <p id="msg" role="status"></p>
 </main>
 <script>
-const SALT = 'CHD/L/fzEDe/9iAfzy1N3A==', ITER = 2000000;
+const SALT = 'ghNJGTjIBl/t6ex27997Gg==', ITER = 2000000;
 const msg = document.getElementById('msg');
 const bytes = async u => { const r = await fetch(u); if (!r.ok) throw new Error('fetch ' + u); return new Uint8Array(await r.arrayBuffer()); };
 const open = (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, key, b.subarray(12));
