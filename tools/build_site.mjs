@@ -44,7 +44,10 @@ const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCry
 };
 
 let html = readFileSync(page, 'utf8');
-const title = (html.match(/<title>([^<]*)<\/title>/) || [, 'Sparkle Sines'])[1].replace(/:.*/, '');
+// what the unlock page says: no name, just what this is and the spirit it is shared in
+const title = 'A visual story';
+const NOTE = ['A visual story, drawn from true thoughts.', 'Each is a reflection of its moment in time.', 'Any resemblance to people I care about is intentional, and asks nothing of them.'];
+const note = `<div class="note">${NOTE.map(x => `<p>${x}</p>`).join('')}</div>`;
 // the files the page refers to: the song and its pictures
 const refs = [...new Set(html.match(/song\.mp4|story\/\d+\.jpg/g) || [])];
 const types = { mp4: 'audio/mp4', jpg: 'image/jpeg' };
@@ -96,7 +99,9 @@ const HEAD = `<!doctype html>
   html, body { height: 100%; margin: 0; }
   body { display: grid; place-items: center; background: #1a1b1f; color: #eef1f8; font: 16px/1.5 ui-serif, "Iowan Old Style", Palatino, Georgia, serif; }
   form, main { width: min(86vw, 340px); display: grid; gap: 14px; text-align: center; }
-  h1 { font-size: 22px; font-weight: 500; margin: 0 0 6px; letter-spacing: .01em; }
+  .note { display: grid; gap: .5em; margin: 0 0 10px; }
+  .note p { font-size: 15.5px; line-height: 1.5; color: #d5dae8; min-height: 0; text-wrap: balance; }
+  .note p:last-child { font-style: italic; color: #aab3cc; }
   input, button { font: inherit; border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(238,241,248,.22); background: rgba(20,21,26,.7); color: inherit; }
   input { text-align: center; }
   input:focus-visible, button:focus-visible, #pad:focus-visible { outline: 2px solid #6f8cff; outline-offset: 2px; }
@@ -114,7 +119,7 @@ const HEAD = `<!doctype html>
 </style>`;
 writeFileSync(join(out, 'index.html'), pattern ? `${HEAD}
 <main>
-  <h1>${title}</h1>
+  ${note}
   <svg id="pad" viewBox="0 0 300 300" tabindex="0" role="application" aria-label="Pattern lock. Draw a line through the dots, or type their numbers (1 to 9, left to right, top to bottom) and press Enter."></svg>
   <p id="msg" role="status"></p>
 </main>
@@ -171,7 +176,7 @@ pad.addEventListener('keydown', e => {
 </script>
 ` : `${HEAD}
 <form id="f">
-  <h1>${title}</h1>
+  ${note}
   <input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" autofocus required>
   <button id="go">Open</button>
   <p id="msg" role="status"></p>
