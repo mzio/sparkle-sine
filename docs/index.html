@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>A visual story</title>
+<title>Sparkling Sinusoids</title>
 <style>
   html, body { height: 100%; margin: 0; }
   body { display: grid; place-items: center; background: #1a1b1f; color: #eef1f8; font: 16px/1.5 ui-serif, "Iowan Old Style", Palatino, Georgia, serif; }
   form, main { width: min(86vw, 340px); display: grid; gap: 14px; text-align: center; }
-  .note { display: grid; gap: .5em; margin: 0 0 10px; }
-  .note p { font-size: 15.5px; line-height: 1.5; color: #d5dae8; min-height: 0; text-wrap: balance; }
-  .note p:last-child { font-style: italic; color: #aab3cc; }
+  .note { display: grid; gap: .55em; margin: 0 auto 10px; width: min(78vw, 300px); }   /* as wide as the grid of dots under it */
+  h1 { font-size: 22px; font-weight: 500; margin: 0; letter-spacing: .01em; }
+  .note p { font-size: 15px; line-height: 1.5; color: #aab3cc; font-style: italic; min-height: 0; text-wrap: balance; }
   input, button { font: inherit; border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(238,241,248,.22); background: rgba(20,21,26,.7); color: inherit; }
   input { text-align: center; }
   input:focus-visible, button:focus-visible, #pad:focus-visible { outline: 2px solid #6f8cff; outline-offset: 2px; }
@@ -27,7 +27,7 @@
   @media (prefers-reduced-motion: reduce) { #pad circle { transition: none; } }
 </style>
 <main>
-  <div class="note"><p>A visual story inspired by true thoughts.</p><p>All sentiments are a point-in-time reflection and memento, with no present implications.</p></div>
+  <div class="note"><h1>Sparkling Sinusoids</h1><p>A visual memento; all sentiments are a point‑in‑time reflection, with no present‑day implications.</p></div>
   <svg id="pad" viewBox="0 0 300 300" tabindex="0" role="application" aria-label="Pattern lock. Draw a line through the dots, or type their numbers (1 to 9, left to right, top to bottom) and press Enter."></svg>
   <p id="msg" role="status"></p>
 </main>
