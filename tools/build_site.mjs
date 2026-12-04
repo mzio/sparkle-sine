@@ -46,7 +46,7 @@ const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCry
 let html = readFileSync(page, 'utf8');
 // what the unlock page says: no name, just what this is and the spirit it is shared in
 const title = 'Sparkling Sinusoids';
-const NOTE = 'A visual memento; all sentiments are a point in time reflection, with no present-day implications.';
+const NOTE = 'A visual memento; all sentiments are a point in<br>time reflection, with no present-day implications.';
 const noBreak = x => x.replace(/(\w)-(?=\w)/g, '$1\u2011');   // hyphenated words stay on one line
 const note = `<div class="note"><h1>${title}</h1><p>${noBreak(NOTE)}</p></div>`;
 // the files the page refers to: the song and its pictures
@@ -102,7 +102,7 @@ const HEAD = `<!doctype html>
   form, main { width: min(94vw, 380px); display: grid; gap: 14px; text-align: center; }
   .note { display: grid; gap: .55em; margin: 0 auto 10px; width: min(94vw, 380px); }   /* wide enough for the statement to sit on two lines */
   h1 { font-size: 22px; font-weight: 500; margin: 0; letter-spacing: .01em; }
-  .note p { font-size: min(15px, 3.7vw); line-height: 1.5; color: #aab3cc; font-style: italic; min-height: 0; text-wrap: balance; }
+  .note p { white-space: nowrap; font-size: min(15px, 3.7vw); line-height: 1.5; color: #aab3cc; font-style: italic; min-height: 0; text-wrap: balance; }
   form input, form button { width: min(86vw, 340px); margin: 0 auto; box-sizing: border-box; }
   input, button { font: inherit; border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(238,241,248,.22); background: rgba(20,21,26,.7); color: inherit; }
   input { text-align: center; }
