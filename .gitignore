@@ -228,3 +228,4 @@ web/
 analysis/
 *.m4a
 .site-salt
+.site-pattern
