@@ -46,7 +46,7 @@ const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCry
 let html = readFileSync(page, 'utf8');
 // what the unlock page says: no name, just what this is and the spirit it is shared in
 const title = 'A visual story';
-const NOTE = ['A visual story, drawn from true thoughts.', 'Each is a reflection of its moment in time.', 'Any resemblance to people I care about is intentional, and asks nothing of them.'];
+const NOTE = ['A visual story inspired by true thoughts.', 'All sentiments are a point-in-time reflection and memento, with no present implications.'];
 const note = `<div class="note">${NOTE.map(x => `<p>${x}</p>`).join('')}</div>`;
 // the files the page refers to: the song and its pictures
 const refs = [...new Set(html.match(/song\.mp4|story\/\d+\.jpg/g) || [])];
