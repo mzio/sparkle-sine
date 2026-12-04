@@ -99,10 +99,11 @@ const HEAD = `<!doctype html>
 <style>
   html, body { height: 100%; margin: 0; }
   body { display: grid; place-items: center; background: #1a1b1f; color: #eef1f8; font: 16px/1.5 ui-serif, "Iowan Old Style", Palatino, Georgia, serif; }
-  form, main { width: min(86vw, 340px); display: grid; gap: 14px; text-align: center; }
-  .note { display: grid; gap: .55em; margin: 0 auto 10px; width: min(78vw, 300px); }   /* as wide as the grid of dots under it */
+  form, main { width: min(94vw, 380px); display: grid; gap: 14px; text-align: center; }
+  .note { display: grid; gap: .55em; margin: 0 auto 10px; width: min(94vw, 380px); }   /* wide enough for the statement to sit on two lines */
   h1 { font-size: 22px; font-weight: 500; margin: 0; letter-spacing: .01em; }
-  .note p { font-size: 15px; line-height: 1.5; color: #aab3cc; font-style: italic; min-height: 0; text-wrap: balance; }
+  .note p { font-size: min(15px, 3.7vw); line-height: 1.5; color: #aab3cc; font-style: italic; min-height: 0; text-wrap: balance; }
+  form input, form button { width: min(86vw, 340px); margin: 0 auto; box-sizing: border-box; }
   input, button { font: inherit; border-radius: 10px; padding: 11px 14px; border: 1px solid rgba(238,241,248,.22); background: rgba(20,21,26,.7); color: inherit; }
   input { text-align: center; }
   input:focus-visible, button:focus-visible, #pad:focus-visible { outline: 2px solid #6f8cff; outline-offset: 2px; }
