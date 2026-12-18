@@ -38,6 +38,12 @@ let salt = randomBytes(16);
 if (existsSync(saltFile)) { const [s0, m0] = readFileSync(saltFile, 'utf8').trim().split(':'); if (m0 === mark(s0)) salt = Buffer.from(s0, 'base64'); }
 writeFileSync(saltFile, `${salt.toString('base64')}:${mark(salt.toString('base64'))}\n`);
 const key = pbkdf2Sync(secret, salt, ITER, 32, 'sha256');
+// A link that opens by itself ends in #<token>: a long random token (kept in .site-link, so the link survives rebuilds)
+// whose hash is the key to a sealed copy of the secret in the unlock page. The token says nothing about the pattern.
+const tkFile = join(ROOT, '.site-link');
+const token = existsSync(tkFile) ? readFileSync(tkFile, 'utf8').trim() : randomBytes(15).toString('base64url');
+writeFileSync(tkFile, token + '\n');
+const wrap = (() => { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', createHash('sha256').update(token).digest(), iv); return Buffer.concat([iv, c.update(secret, 'utf8'), c.final(), c.getAuthTag()]).toString('base64'); })();
 const seal = buf => {   // -> iv (12) | ciphertext | tag (16), the layout WebCrypto expects after the iv
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv);
   return Buffer.concat([iv, c.update(buf), c.final(), c.getAuthTag()]);
@@ -169,8 +175,16 @@ pad.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault();
 pad.addEventListener('pointermove', e => { if (drawing) touch(e); });
 const up = () => { if (!drawing) return; drawing = false; tip = null; draw(); goT = setTimeout(() => { goT = 0; submit(); }, 900); };
 pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-// a link that ends in #<the pattern's numbers> opens by itself: the key travels in the link, and the lock is skipped
-if (!LINK && /^#[1-9]{4,}$/.test(location.hash)) { seq = [...location.hash.slice(1)].map(Number); draw(); submit(); }
+// a link that ends in #<token> opens by itself: the token unseals the key, and the lock is skipped
+if (!LINK && /^#[\\w-]{16,}$/.test(location.hash)) (async () => {
+  busy = true; pad.classList.add('busy'); msg.textContent = 'Opening…';
+  try {
+    const raw = Uint8Array.from(atob('${wrap}'), c => c.charCodeAt(0)), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(location.hash.slice(1)));
+    const k = await crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']);
+    if (await unlock(new TextDecoder().decode(await open(k, raw)))) return;
+  } catch (err) { console.warn(err); }
+  msg.textContent = ''; busy = false; pad.classList.remove('busy');
+})();
 pad.addEventListener('keydown', e => {
   if (busy || drawing) return;
   if (/^[1-9]$/.test(e.key)) { if (pad.classList.contains('bad')) reset(); clearTimeout(goT); goT = 0; add(+e.key); draw(); }
