@@ -99,6 +99,8 @@ pad.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault();
 pad.addEventListener('pointermove', e => { if (drawing) touch(e); });
 const up = () => { if (!drawing) return; drawing = false; tip = null; draw(); goT = setTimeout(() => { goT = 0; submit(); }, 900); };
 pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+// a link that ends in #<the pattern's numbers> opens by itself: the key travels in the link, and the lock is skipped
+if (!LINK && /^#[1-9]{4,}$/.test(location.hash)) { seq = [...location.hash.slice(1)].map(Number); draw(); submit(); }
 pad.addEventListener('keydown', e => {
   if (busy || drawing) return;
   if (/^[1-9]$/.test(e.key)) { if (pad.classList.contains('bad')) reset(); clearTimeout(goT); goT = 0; add(+e.key); draw(); }
